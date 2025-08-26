@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartMart — Animated Multi-Category Online Store</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Custom CSS for animations */
+        .product-card {
+            perspective: 1000px;
+            transition: transform 0.3s;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+        }
+        .product-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .product-card:hover .product-card-inner {
+            transform: rotateY(180deg);
+        }
+        .product-card-front, .product-card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+        }
+        .product-card-back {
+            transform: rotateY(180deg);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .cart-slide-in {
+            animation: slideIn 0.3s forwards;
+        }
+        @keyframes slideIn {
+            from { right: -500px; }
+            to { right: 0; }
+        }
+        .cart-slide-out {
+            animation: slideOut 0.3s forwards;
+        }
+        @keyframes slideOut {
+            from { right: 0; }
+            to { right: -500px; }
+        }
+        .shake {
+            animation: shake 0.5s;
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .progress-step {
+            transition: all 0.3s;
+        }
+        .progress-step.active {
+            background-color: #3b82f6;
+            color: white;
+        }
+        .progress-step.completed {
+            background-color: #10b981;
+            color: white;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Navigation Bar -->
+    <nav class="bg-blue-800 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <i class="fas fa-shopping-cart text-2xl"></i>
+                <a href="#" class="text-2xl font-bold">Easyshop</a>
+            </div>
+            
+            <div class="hidden md:flex space-x-6">
+                <a href="#" class="hover:text-yellow-300 transition">Home</a>
+                <a href="#categories" class="hover:text-yellow-300 transition">Categories</a>
+                <a href="#featured" class="hover:text-yellow-300 transition">Featured</a>
+                <a href="#deals" class="hover:text-yellow-300 transition">Deals</a>
+            </div>
+            
+            <div class="flex items-center space-x-4">
+                <div class="relative">
+                    <input type="text" placeholder="Search..." class="px-4 py-2 rounded-full text-gray-800 focus:outline-none focus:ring-2 focus:ring-yellow-300 w-40 md:w-64">
+                    <button class="absolute right-3 top-2 text-gray-500">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+                
+                <div class="relative">
+                    <button id="cart-btn" class="relative">
+                        <i class="fas fa-shopping-cart text-2xl"></i>
+                        <span id="cart-count" class="absolute -top-2 -right-2 bg-yellow-400 text-blue-800 rounded-full w-5 h-5 flex items-center justify-center text-xs font-bold">0</span>
+                    </button>
+                </div>
+                
+                <div class="hidden md:block">
+                    <button class="bg-yellow-400 text-blue-800 px-4 py-2 rounded-full font-medium hover:bg-yellow-300 transition">
+                        <i class="fas fa-user mr-2"></i>Login
+                    </button>
+                </div>
+                
+                <button id="mobile-menu-btn" class="md:hidden text-2xl">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="md:hidden bg-blue-700 hidden">
+            <div class="container mx-auto px-4 py-2 flex flex-col space-y-3">
+                <a href="#" class="block py-2 hover:text-yellow-300 transition">Home</a>
+                <a href="#categories" class="block py-2 hover:text-yellow-300 transition">Categories</a>
+                <a href="#featured" class="block py-2 hover:text-yellow-300 transition">Featured</a>
+                <a href="#deals" class="block py-2 hover:text-yellow-300 transition">Deals</a>
+                <button class="bg-yellow-400 text-blue-800 px-4 py-2 rounded-full font-medium hover:bg-yellow-300 transition w-full">
+                    <i class="fas fa-user mr-2"></i>Login
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="bg-gradient-to-r from-blue-900 to-blue-700 text-white py-16">
+        <div class="container mx-auto px-4 flex flex-col md:flex-row items-center">
+            <div class="md:w-1/2 mb-8 md:mb-0 fade-in">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4">Welcome to SmartMart</h1>
+                <p class="text-xl mb-6">Your one-stop shop for fashion, electronics, home appliances, and groceries.</p>
+                <button class="bg-yellow-400 text-blue-800 px-6 py-3 rounded-full font-bold hover:bg-yellow-300 transition transform hover:scale-105">
+                    Shop Now <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+            <div class="md:w-1/2 flex justify-center fade-in">
+                <img src="https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                     alt="Shopping" class="rounded-lg shadow-2xl max-w-full h-auto">
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section id="categories" class="py-12 bg-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12">Shop by Categories</h2>
+            
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <div class="category-card bg-gray-100 rounded-lg overflow-hidden shadow-md hover:shadow-xl transition cursor-pointer transform hover:scale-105">
+                    <div class="h-40 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                             alt="Fashion" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-4 bg-blue-800 text-white">
+                        <h3 class="text-xl font-bold">Fashion</h3>
+                        <p class="text-sm">Clothing, Shoes & Accessories</p>
+                    </div>
+                </div>
+                
+                <div class="category-card bg-gray-100 rounded-lg overflow-hidden shadow-md hover:shadow-xl transition cursor-pointer transform hover:scale-105">
+                    <div class="h-40 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1518770660439-4636190af475?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                             alt="Electronics" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-4 bg-blue-800 text-white">
+                        <h3 class="text-xl font-bold">Electronics</h3>
+                        <p class="text-sm">Phones, Laptops & Gadgets</p>
+                    </div>
+                </div>
+                
+                <div class="category-card bg-gray-100 rounded-lg overflow-hidden shadow-md hover:shadow-xl transition cursor-pointer transform hover:scale-105">
+                    <div class="h-40 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1556909114-44e1dd92320e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                             alt="Home Appliances" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-4 bg-blue-800 text-white">
+                        <h3 class="text-xl font-bold">Home Appliances</h3>
+                        <p class="text-sm">Kitchen, & Cleaning Essentials</p>
+                    </div>
+                </div>
+                
+                <div class="category-card bg-gray-100 rounded-lg overflow-hidden shadow-md hover:shadow-xl transition cursor-pointer transform hover:scale-105">
+                    <div class="h-40 overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                             alt="Groceries" class="w-full h-full object-cover">
+                    </div>
+                    <div class="p-4 bg-blue-800 text-white">
+                        <h3 class="text-xl font-bold">Groceries</h3>
+                        <p class="text-sm">Fresh Food & Daily Needs</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Products -->
+    <section id="featured" class="py-12 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12">Featured Products</h2>
+            
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                <!-- Product 1 -->
+                <div class="product-card bg-white rounded-lg shadow-md overflow-hidden">
+                    <div class="product-card-inner">
+                        <div class="product-card-front">
+                            <div class="h-48 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1529374255404-311a2a4f1fd9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                                     alt="Smart Watch" class="w-full h-full object-cover hover:scale-105 transition duration-300">
+                            </div>
+                            <div class="p-4">
+                                <h3 class="font-bold text-lg mb-1">Smart Watch Pro</h3>
+                                <div class="flex items-center mb-2">
+                                    <div class="flex text-yellow-400">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star-half-alt"></i>
+                                    </div>
+                                    <span class="text-gray-600 text-sm ml-2">(128 reviews)</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="font-bold text-blue-800">₹30.99</span>
+                                    <span class="text-sm text-gray-500">In Stock</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="product-card-back bg-blue-800 text-white p-4">
+                            <h3 class="font-bold text-lg mb-2">Smart Watch Pro</h3>
+                            <p class="text-sm mb-4">Track your fitness, receive notifications, and more with our premium smart watch.</p>
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="font-bold">₹199.99</span>
+                                <span class="text-sm">In Stock</span>
+                            </div>
+                            <button class="add-to-cart bg-yellow-400 text-blue-800 w-full py-2 rounded-full font-bold hover:bg-yellow-300 transition" 
+                                    data-id="1" data-name="Smart Watch Pro" data-price="199.99" data-image="https://images.unsplash.com/photo-1529374255404-311a2a4f1fd9?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80">
+                                Add to Cart <i class="fas fa-cart-plus ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product 2 -->
+                <div class="product-card bg-white rounded-lg shadow-md overflow-hidden">
+                    <div class="product-card-inner">
+                        <div class="product-card-front">
+                            <div class="h-48 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                                     alt="Wireless Headphones" class="w-full h-full object-cover hover:scale-105 transition duration-300">
+                            </div>
+                            <div class="p-4">
+                                <h3 class="font-bold text-lg mb-1">Wireless Headphones</h3>
+                                <div class="flex items-center mb-2">
+                                    <div class="flex text-yellow-400">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="far fa-star"></i>
+                                    </div>
+                                    <span class="text-gray-600 text-sm ml-2">(95 reviews)</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="font-bold text-blue-800">₹129.99</span>
+                                    <span class="text-sm text-gray-500">In Stock</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="product-card-back bg-blue-800 text-white p-4">
+                            <h3 class="font-bold text-lg mb-2">Wireless Headphones</h3>
+                            <p class="text-sm mb-4">Premium sound quality with noise cancellation and 30-hour battery life.</p>
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="font-bold">₹129.99</span>
+                                <span class="text-sm">In Stock</span>
+                            </div>
+                            <button class="add-to-cart bg-yellow-400 text-blue-800 w-full py-2 rounded-full font-bold hover:bg-yellow-300 transition" 
+                                    data-id="2" data-name="Wireless Headphones" data-price="129.99" data-image="https://images.unsplash.com/photo-1546868871-7041f2a55e12?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80">
+                                Add to Cart <i class="fas fa-cart-plus ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product 3 -->
+                <div class="product-card bg-white rounded-lg shadow-md overflow-hidden">
+                    <div class="product-card-inner">
+                        <div class="product-card-front">
+                            <div class="h-48 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1560393464-5aa3ab66f91f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                                     alt="Blender" class="w-full h-full object-cover hover:scale-105 transition duration-300">
+                            </div>
+                            <div class="p-4">
+                                <h3 class="font-bold text-lg mb-1">Premium Blender</h3>
+                                <div class="flex items-center mb-2">
+                                    <div class="flex text-yellow-400">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                    <span class="text-gray-600 text-sm ml-2">(210 reviews)</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="font-bold text-blue-800">₹89.99</span>
+                                    <span class="text-sm text-gray-500">In Stock</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="product-card-back bg-blue-800 text-white p-4">
+                            <h3 class="font-bold text-lg mb-2">Premium Blender</h3>
+                            <p class="text-sm mb-4">Powerful 1000W motor with 6-speed control for all your blending needs.</p>
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="font-bold">₹89.99</span>
+                                <span class="text-sm">In Stock</span>
+                            </div>
+                            <button class="add-to-cart bg-yellow-400 text-blue-800 w-full py-2 rounded-full font-bold hover:bg-yellow-300 transition" 
+                                    data-id="3" data-name="Premium Blender" data-price="89.99" data-image="https://images.unsplash.com/photo-1560393464-5aa3ab66f91f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80">
+                                Add to Cart <i class="fas fa-cart-plus ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Product 4 -->
+                <div class="product-card bg-white rounded-lg shadow-md overflow-hidden">
+                    <div class="product-card-inner">
+                        <div class="product-card-front">
+                            <div class="h-48 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1615486515469-5f1a8315a555?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                                     alt="Running Shoes" class="w-full h-full object-cover hover:scale-105 transition duration-300">
+                            </div>
+                            <div class="p-4">
+                                <h3 class="font-bold text-lg mb-1">Running Shoes</h3>
+                                <div class="flex items-center mb-2">
+                                    <div class="flex text-yellow-400">
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star"></i>
+                                        <i class="fas fa-star-half-alt"></i>
+                                    </div>
+                                    <span class="text-gray-600 text-sm ml-2">(156 reviews)</span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <span class="font-bold text-blue-800">₹79.99</span>
+                                    <span class="text-sm text-gray-500">In Stock</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="product-card-back bg-blue-800 text-white p-4">
+                            <h3 class="font-bold text-lg mb-2">Running Shoes</h3>
+                            <p class="text-sm mb-4">Lightweight and breathable running shoes with superior cushioning.</p>
+                            <div class="flex justify-between items-center mb-4">
+                                <span class="font-bold">₹79.99</span>
+                                <span class="text-sm">In Stock</span>
+                            </div>
+                            <button class="add-to-cart bg-yellow-400 text-blue-800 w-full py-2 rounded-full font-bold hover:bg-yellow-300 transition" 
+                                    data-id="4" data-name="Running Shoes" data-price="79.99" data-image="https://images.unsplash.com/photo-1615486515469-5f1a8315a555?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80">
+                                Add to Cart <i class="fas fa-cart-plus ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="text-center mt-10">
+                <button class="bg-blue-800 text-white px-6 py-3 rounded-full font-bold hover:bg-blue-700 transition">
+                    View All Products <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Special Offers -->
+    <section id="deals" class="py-12 bg-blue-800 text-white">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12">Special Offers</h2>
+            
+            <div class="relative">
+                <div class="carousel flex overflow-x-auto space-x-6 pb-6 scroll-smooth" style="scrollbar-width: none;">
+                    <div class="flex-none w-64 md:w-80 bg-white text-blue-800 rounded-lg shadow-lg overflow-hidden">
+                        <div class="h-48 overflow-hidden relative">
+                            <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                                 alt="Smartphone" class="w-full h-full object-cover">
+                            <div class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
+                                50% OFF
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold text-lg mb-1">Latest Smartphone</h3>
+                            <div class="flex items-center mb-2">
+                                <span class="text-red-500 font-bold">₹699.99</span>
+                                <span class="text-gray-500 line-through text-sm ml-2">₹849.99</span>
+                            </div>
+                            <button class="add-to-cart bg-blue-800 text-white w-full py-2 rounded-full font-bold hover:bg-blue-700 transition" 
+                                    data-id="5" data-name="Latest Smartphone" data-price="599.99" data-image="https://images.unsplash.com/photo-1523275335684-37898b6baf30?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80">
+                                Add to Cart <i class="fas fa-cart-plus ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-none w-64 md:w-80 bg-white text-blue-800 rounded-lg shadow-lg overflow-hidden">
+                        <div class="h-48 overflow-hidden relative">
+                            <img src="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                                 alt="Coffee Maker" class="w-full h-full object-cover">
+                            <div class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
+                                15% OFF
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold text-lg mb-1">Coffee Maker</h3>
+                            <div class="flex items-center mb-2">
+                                <span class="text-red-500 font-bold">₹30.99</span>
+                                <span class="text-gray-500 line-through text-sm ml-2">₹99.99</span>
+                            </div>
+                            <button class="add-to-cart bg-blue-800 text-white w-full py-2 rounded-full font-bold hover:bg-blue-700 transition" 
+                                    data-id="6" data-name="Coffee Maker" data-price="84.99" data-image="https://images.unsplash.com/photo-1556905055-8f358a7a47b2?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80">
+                                Add to Cart <i class="fas fa-cart-plus ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-none w-64 md:w-80 bg-white text-blue-800 rounded-lg shadow-lg overflow-hidden">
+                        <div class="h-48 overflow-hidden relative">
+                            <img src="https://images.unsplash.com/photo-1585386959984-a4155224a1ad?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                                 alt="Perfume" class="w-full h-full object-cover">
+                            <div class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
+                                25% OFF
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold text-lg mb-1">Luxury Perfume</h3>
+                            <div class="flex items-center mb-2">
+                                <span class="text-red-500 font-bold">₹599.99</span>
+                                <span class="text-gray-500 line-through text-sm ml-2">₹790.99</span>
+                            </div>
+                            <button class="add-to-cart bg-blue-800 text-white w-full py-2 rounded-full font-bold hover:bg-blue-700 transition" 
+                                    data-id="7" data-name="Luxury Perfume" data-price="59.99" data-image="https://images.unsplash.com/photo-1585386959984-a4155224a1ad?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80">
+                                Add to Cart <i class="fas fa-cart-plus ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="flex-none w-64 md:w-80 bg-white text-blue-800 rounded-lg shadow-lg overflow-hidden">
+                        <div class="h-48 overflow-hidden relative">
+                            <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80" 
+                                 alt="Backpack" class="w-full h-full object-cover">
+                            <div class="absolute top-2 right-2 bg-red-500 text-white text-xs font-bold px-2 py-1 rounded">
+                                30% OFF
+                            </div>
+                        </div>
+                        <div class="p-4">
+                            <h3 class="font-bold text-lg mb-1">Travel Backpack</h3>
+                            <div class="flex items-center mb-2">
+                                <span class="text-red-500 font-bold">₹349.99</span>
+                                <span class="text-gray-500 line-through text-sm ml-2">₹49.99</span>
+                            </div>
+                            <button class="add-to-cart bg-blue-800 text-white w-full py-2 rounded-full font-bold hover:bg-blue-700 transition" 
+                                    data-id="8" data-name="Travel Backpack" data-price="34.99" data-image="https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1000&q=80">
+                                Add to Cart <i class="fas fa-cart-plus ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="carousel-prev absolute left-0 top-1/2 -translate-y-1/2 bg-white text-blue-800 rounded-full w-10 h-10 flex items-center justify-center shadow-md hover:bg-gray-100 transition">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="carousel-next absolute right-0 top-1/2 -translate-y-1/2 bg-white text-blue-800 rounded-full w-10 h-10 flex items-center justify-center shadow-md hover:bg-gray-100 transition">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="py-12 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-12">What Our Customers Say</h2>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition">
+                    <div class="flex items-center mb-4">
+                        <div class="flex text-yellow-400 mr-2">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <span class="text-gray-600 text-sm">5/5</span>
+                    </div>
+                    <p class="text-gray-700 mb-4">"The Smart Watch Pro is amazing! It tracks all my activities accurately and the battery lasts for days. Highly recommend!"</p>
+                    <div class="flex items-center">
+                        <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Sarah J." class="w-10 h-10 rounded-full mr-3">
+                        <div>
+                            <h4 class="font-bold">Sarah J.</h4>
+                            <p class="text-sm text-gray-500">Verified Buyer</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition">
+                    <div class="flex items-center mb-4">
+                        <div class="flex text-yellow-400 mr-2">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star-half-alt"></i>
+                        </div>
+                        <span class="text-gray-600 text-sm">4.5/5</span>
+                    </div>
+                    <p class="text-gray-700 mb-4">"Fast delivery and excellent customer service. The wireless headphones have great sound quality and are very comfortable."</p>
+                    <div class="flex items-center">
+                        <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Michael T." class="w-10 h-10 rounded-full mr-3">
+                        <div>
+                            <h4 class="font-bold">Michael T.</h4>
+                            <p class="text-sm text-gray-500">Verified Buyer</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white p-6 rounded-lg shadow-md hover:shadow-lg transition">
+                    <div class="flex items-center mb-4">
+                        <div class="flex text-yellow-400 mr-2">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="far fa-star"></i>
+                        </div>
+                        <span class="text-gray-600 text-sm">4/5</span>
+                    </div>
+                    <p class="text-gray-700 mb-4">"The blender works perfectly for my morning smoothies. It's powerful and easy to clean. Would buy again!"</p>
+                    <div class="flex items-center">
+                        <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Emily R." class="w-10 h-10 rounded-full mr-3">
+                        <div>
+                            <h4 class="font-bold">Emily R.</h4>
+                            <p class="text-sm text-gray-500">Verified Buyer</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Newsletter -->
+    <section class="py-12 bg-blue-800 text-white">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-3xl font-bold mb-4">Subscribe to Our Newsletter</h2>
+            <p class="mb-8 max-w-2xl mx-auto">Stay updated with our latest products, exclusive offers, and more!</p>
+            
+            <form class="flex flex-col sm:flex-row justify-center max-w-xl mx-auto">
+                <input type="email" placeholder="Your email address" class="px-4 py-3 rounded-full text-gray-800 focus:outline-none focus:ring-2 focus:ring-yellow-300 mb-2 sm:mb-0 sm:mr-2 w-full">
+                <button type="submit" class="bg-yellow-400 text-blue-800 px-6 py-3 rounded-full font-bold hover:bg-yellow-300 transition">
+                    Subscribe <i class="fas fa-paper-plane ml-2"></i>
+                </button>
+            </form>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">SmartMart</h3>
+                    <p class="text-gray-400">Your one-stop shop for all your shopping needs. Quality products at affordable prices.</p>
+                    <div class="flex space-x-4 mt-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-facebook-f"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-twitter"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-instagram"></i></a>
+                        <a href="#" class="text-gray-400 hover:text-white transition"><i class="fab fa-linkedin-in"></i></a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Home</a></li>
+                        <li><a href="#categories" class="text-gray-400 hover:text-white transition">Categories</a></li>
+                        <li><a href="#featured" class="text-gray-400 hover:text-white transition">Featured</a></li>
+                        <li><a href="#deals" class="text-gray-400 hover:text-white transition">Special Offers</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">My Account</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4">Customer Service</h4>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Contact Us</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">FAQs</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Shipping Policy</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Returns & Refunds</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-white transition">Privacy Policy</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-bold mb-4">Contact Info</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li class="flex items-center">
+                            <i class="fas fa-map-marker-alt mr-2"></i>
+                            <span>Shiva Shopping Street, Kurnool City</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-phone-alt mr-2"></i>
+                            <span>+91855xxxxxx0</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-envelope mr-2"></i>
+                            <span>Easyshop@gmail.com</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fas fa-clock mr-2"></i>
+                            <span>Mon-sat: 9AM - 10PM</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-8 pt-6 text-center text-gray-400">
+                <p>&copy; 2025 SmartMart. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Shopping Cart Sidebar -->
+    <div id="cart-sidebar" class="fixed top-0 right-0 h-full w-full md:w-96 bg-white shadow-xl z-50 overflow-y-auto cart-slide-out">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-xl font-bold">Your Shopping Cart</h3>
+                <button id="close-cart" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times text-2xl"></i>
+                </button>
+            </div>
+            
+            <div id="cart-items" class="mb-6">
+                <!-- Cart items will be added here dynamically -->
+                <div class="text-center py-8 text-gray-500">
+                    <i class="fas fa-shopping-cart text-4xl mb-4"></i>
+                    <p>Your cart is empty</p>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-200 pt-4 mb-4">
+                <div class="flex justify-between mb-2">
+                    <span class="font-medium">Subtotal:</span>
+                    <span id="cart-subtotal" class="font-bold">₹0.00</span>
+                </div>
+                <div class="flex justify-between mb-4">
+                    <span class="font-medium">Shipping:</span>
+                    <span class="font-bold">Free</span>
+                </div>
+                <div class="flex justify-between text-lg font-bold mb-6">
+                    <span>Total:</span>
+                    <span id="cart-total">₹0.00</span>
+                </div>
+                
+                <button id="checkout-btn" class="w-full bg-blue-800 text-white py-3 rounded-full font-bold hover:bg-blue-700 transition mb-3">
+                    Proceed to Checkout <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+                <button class="w-full bg-gray-200 text-gray-800 py-3 rounded-full font-bold hover:bg-gray-300 transition">
+                    Continue Shopping
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkout-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+        <div class="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-screen overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold">Checkout</h3>
+                    <button id="close-checkout" class="text-gray-500 hover:text-gray-700">
+                        <i class="fas fa-times text-2xl"></i>
+                    </button>
+                </div>
+                
+                <div class="mb-8">
+                    <div class="flex justify-between mb-6">
+                        <div class="progress-step active w-8 h-8 rounded-full flex items-center justify-center font-bold border-2 border-blue-500">
+                            1
+                        </div>
+                        <div class="progress-step w-8 h-8 rounded-full flex items-center justify-center font-bold border-2 border-gray-300">
+                            2
+                        </div>
+                        <div class="progress-step w-8 h-8 rounded-full flex items-center justify-center font-bold border-2 border-gray-300">
+                            3
+                        </div>
+                    </div>
+                    
+                    <div class="relative mb-2">
+                        <div class="absolute top-1/2 left-0 right-0 h-1 bg-gray-200 -z-10"></div>
+                        <div id="progress-bar" class="absolute top-1/2 left-0 h-1 bg-blue-500 -z-10" style="width: 0%"></div>
+                    </div>
+                    
+                    <div class="flex justify-between text-sm">
+                        <span class="text-blue-500 font-medium">Shipping</span>
+                        <span>Payment</span>
+                        <span>Review</span>
+                    </div>
+                </div>
+                
+                <form id="checkout-form" class="space-y-6">
+                    <div id="step-1" class="checkout-step">
+                        <h4 class="text-lg font-bold mb-4">Shipping Information</h4>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label for="first-name" class="block text-sm font-medium text-gray-700 mb-1">First Name</label>
+                                <input type="text" id="first-name" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+                            </div>
+                            <div>
+                                <label for="last-name" class="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
+                                <input type="text" id="last-name" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label for="address" class="block text-sm font-medium text-gray-700 mb-1">Address</label>
+                            <input type="text" id="address" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label for="city" class="block text-sm font-medium text-gray-700 mb-1">City</label>
+                                <input type="text" id="city" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+                            </div>
+                            <div>
+                                <label for="state" class="block text-sm font-medium text-gray-700 mb-1">State/Province</label>
+                                <input type="text" id="state" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+                            </div>
+                            <div>
+                                <label for="zip" class="block text-sm font-medium text-gray-700 mb-1">ZIP/Postal Code</label>
+                                <input type="text" id="zip" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+                            </div>
+                        </div>
+                        
+                        <div>
+                            <label for="country" class="block text-sm font-medium text-gray-700 mb-1">Country</label>
+                            <select id="country" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+                                <option value="">Select Country</option>
+                                <option value="IND">INDIA</option>
+                                <option value="CA">Canada</option>
+                                <option value="UK">United Kingdom</option>
+                                <option value="AU">Australia</option>
+                                <option value="DE">Germany</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label for="phone" class="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                            <input type="tel" id="phone" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                        
+                        <div class="flex justify-end mt-6">
+                            <button type="button" id="next-to-payment" class="bg-blue-800 text-white px-6 py-2 rounded-md font-bold hover:bg-blue-700 transition">
+                                Next: Payment <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="step-2" class="checkout-step hidden">
+                        <h4 class="text-lg font-bold mb-4">Payment Information</h4>
+                        
+                        <div>
+                            <label for="card-name" class="block text-sm font-medium text-gray-700 mb-1">Name on Card</label>
+                            <input type="text" id="card-name" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" required>
+                        </div>
+                        
+                        <div>
+                            <label for="card-number" class="block text-sm font-medium text-gray-700 mb-1">Card Number</label>
+                            <input type="text" id="card-number" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" placeholder="1234 5678 9012 3456" required>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label for="card-expiry" class="block text-sm font-medium text-gray-700 mb-1">Expiry Date</label>
+                                <input type="text" id="card-expiry" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" placeholder="MM/YY" required>
+                            </div>
+                            <div>
+                                <label for="card-cvv" class="block text-sm font-medium text-gray-700 mb-1">CVV</label>
+                                <input type="text" id="card-cvv" class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500" placeholder="123" required>
+                            </div>
+                        </div>
+                        
+                        <div class="flex items-center mt-4">
+                            <input type="checkbox" id="save-card" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                            <label for="save-card" class="ml-2 block text-sm text-gray-700">Save card for future purchases</label>
+                        </div>
+                        
+                        <div class="flex justify-between mt-6">
+                            <button type="button" id="back-to-shipping" class="bg-gray-200 text-gray-800 px-6 py-2 rounded-md font-bold hover:bg-gray-300 transition">
+                                <i class="fas fa-arrow-left mr-2"></i> Back
+                            </button>
+                            <button type="button" id="next-to-review" class="bg-blue-800 text-white px-6 py-2 rounded-md font-bold hover:bg-blue-700 transition">
+                                Next: Review <i class="fas fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="step-3" class="checkout-step hidden">
+                        <h4 class="text-lg font-bold mb-4">Review Your Order</h4>
+                        
+                        <div class="bg-gray-50 p-4 rounded-md mb-6">
+                            <h5 class="font-bold mb-2">Shipping Information</h5>
+                            <div id="review-shipping" class="text-gray-700">
+                                <!-- Shipping info will be added here -->
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-4 rounded-md mb-6">
+                            <h5 class="font-bold mb-2">Payment Method</h5>
+                            <div id="review-payment" class="text-gray-700">
+                                <!-- Payment info will be added here -->
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-4 rounded-md">
+                            <h5 class="font-bold mb-2">Order Summary</h5>
+                            <div id="review-items" class="mb-4">
+                                <!-- Order items will be added here -->
+                            </div>
+                            <div class="border-t border-gray-200 pt-2">
+                                <div class="flex justify-between mb-1">
+                                    <span>Subtotal:</span>
+                                    <span id="review-subtotal">₹0.00</span>
+                                </div>
+                                <div class="flex justify-between mb-1">
+                                    <span>Shipping:</span>
+                                    <span>Free</span>
+                                </div>
+                                <div class="flex justify-between font-bold">
+                                    <span>Total:</span>
+                                    <span id="review-total">₹0.00</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between mt-6">
+                            <button type="button" id="back-to-payment" class="bg-gray-200 text-gray-800 px-6 py-2 rounded-md font-bold hover:bg-gray-300 transition">
+                                <i class="fas fa-arrow-left mr-2"></i> Back
+                            </button>
+                            <button type="submit" class="bg-green-600 text-white px-6 py-2 rounded-md font-bold hover:bg-green-700 transition">
+                                Place Order <i class="fas fa-check ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-4 right-4 bg-green-500 text-white px-6 py-3 rounded-md shadow-lg transform translate-y-16 transition-transform duration-300 z-50 hidden">
+        <div class="flex items-center">
+            <i class="fas fa-check-circle mr-2"></i>
+            <span id="toast-message">Item added to cart!</span>
+        </div>
+    </div>
+
+    <script>
+        // Mobile Menu Toggle
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+        
+        // Cart Toggle
+        const cartBtn = document.getElementById('cart-btn');
+        const cartSidebar = document.getElementById('cart-sidebar');
+        const closeCart = document.getElementById('close-cart');
+        
+        cartBtn.addEventListener('click', () => {
+            cartSidebar.classList.remove('cart-slide-out');
+            cartSidebar.classList.add('cart-slide-in');
+        });
+        
+        closeCart.addEventListener('click', () => {
+            cartSidebar.classList.remove('cart-slide-in');
+            cartSidebar.classList.add('cart-slide-out');
+        });
+        
+        // Carousel Navigation
+        const carousel = document.querySelector('.carousel');
+        const prevBtn = document.querySelector('.carousel-prev');
+        const nextBtn = document.querySelector('.carousel-next');
+        
+        prevBtn.addEventListener('click', () => {
+            carousel.scrollBy({ left: -300, behavior: 'smooth' });
+        });
+        
+        nextBtn.addEventListener('click', () => {
+            carousel.scrollBy({ left: 300, behavior: 'smooth' });
+        });
+        
+        // Cart Functionality
+        let cart = [];
+        const cartItems = document.getElementById('cart-items');
+        const cartCount = document.getElementById('cart-count');
+        const cartSubtotal = document.getElementById('cart-subtotal');
+        const cartTotal = document.getElementById('cart-total');
+        const addToCartButtons = document.querySelectorAll('.add-to-cart');
+        const checkoutBtn = document.getElementById('checkout-btn');
+        
+        // Add to Cart
+        addToCartButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const id = button.getAttribute('data-id');
+                const name = button.getAttribute('data-name');
+                const price = parseFloat(button.getAttribute('data-price'));
+                const image = button.getAttribute('data-image');
+                
+                // Check if item already in cart
+                const existingItem = cart.find(item => item.id === id);
+                
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({
+                        id,
+                        name,
+                        price,
+                        image,
+                        quantity: 1
+                    });
+                }
+                
+                updateCart();
+                
+                // Show toast notification
+                showToast(`₹{name} added to cart`);
+                
+                // Shake cart button
+                cartBtn.classList.add('shake');
+                setTimeout(() => {
+                    cartBtn.classList.remove('shake');
+                }, 500);
+            });
+        });
+        
+        // Update Cart Display
+        function updateCart() {
+            // Update cart count
+            const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+            cartCount.textContent = totalItems;
+            
+            // Update cart items list
+            if (cart.length === 0) {
+                cartItems.innerHTML = `
+                    <div class="text-center py-8 text-gray-500">
+                        <i class="fas fa-shopping-cart text-4xl mb-4"></i>
+                        <p>Your cart is empty</p>
+                    </div>
+                `;
+                checkoutBtn.disabled = true;
+            } else {
+                cartItems.innerHTML = cart.map(item => `
+                    <div class="flex items-center mb-4 pb-4 border-b border-gray-200">
+                        <div class="w-16 h-16 bg-gray-100 rounded-md overflow-hidden mr-4">
+                            <img src="₹{item.image}" alt="₹{item.name}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-medium">₹{item.name}</h4>
+                            <p class="text-gray-600">₹{item.price.toFixed(2)}</p>
+                        </div>
+                        <div class="flex items-center">
+                            <button class="decrease-quantity w-8 h-8 flex items-center justify-center border border-gray-300 rounded-md" data-id="₹{item.id}">
+                                <i class="fas fa-minus text-xs"></i>
+                            </button>
+                            <span class="quantity mx-2 w-8 text-center">₹{item.quantity}</span>
+                            <button class="increase-quantity w-8 h-8 flex items-center justify-center border border-gray-300 rounded-md" data-id="₹{item.id}">
+                                <i class="fas fa-plus text-xs"></i>
+                            </button>
+                            <button class="remove-item ml-4 text-red-500" data-id="₹{item.id}">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+                
+                checkoutBtn.disabled = false;
+                
+                // Add event listeners to quantity buttons
+                document.querySelectorAll('.decrease-quantity').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const id = e.target.closest('button').getAttribute('data-id');
+                        const item = cart.find(item => item.id === id);
+                        
+                        if (item.quantity > 1) {
+                            item.quantity -= 1;
+                        } else {
+                            cart = cart.filter(item => item.id !== id);
+                        }
+                        
+                        updateCart();
+                    });
+                });
+                
+                document.querySelectorAll('.increase-quantity').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const id = e.target.closest('button').getAttribute('data-id');
+                        const item = cart.find(item => item.id === id);
+                        item.quantity += 1;
+                        updateCart();
+                    });
+                });
+                
+                document.querySelectorAll('.remove-item').forEach(button => {
+                    button.addEventListener('click', (e) => {
+                        const id = e.target.closest('button').getAttribute('data-id');
+                        cart = cart.filter(item => item.id !== id);
+                        updateCart();
+                        showToast('Item removed from cart');
+                    });
+                });
+            }
+            
+            // Update subtotal and total
+            const subtotal = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+            cartSubtotal.textContent = `₹₹{subtotal.toFixed(2)}`;
+            cartTotal.textContent = `₹₹{subtotal.toFixed(2)}`;
+        }
+        
+        // Toast Notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMessage = document.getElementById('toast-message');
+            
+            toastMessage.textContent = message;
+            toast.classList.remove('hidden');
+            toast.classList.remove('translate-y-16');
+            toast.classList.add('translate-y-0');
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0');
+                toast.classList.add('translate-y-16');
+                setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 300);
+            }, 3000);
+        }
+        
+        // Checkout Process
+        const checkoutModal = document.getElementById('checkout-modal');
+        const closeCheckout = document.getElementById('close-checkout');
+        const checkoutForm = document.getElementById('checkout-form');
+        const checkoutSteps = document.querySelectorAll('.checkout-step');
+        const progressSteps = document.querySelectorAll('.progress-step');
+        const progressBar = document.getElementById('progress-bar');
+        
+        checkoutBtn.addEventListener('click', () => {
+            checkoutModal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+        });
+        
+        closeCheckout.addEventListener('click', () => {
+            checkoutModal.classList.add('hidden');
+            document.body.style.overflow = 'auto';
+        });
+        
+        // Step Navigation
+        document.getElementById('next-to-payment').addEventListener('click', () => {
+            // Validate step 1
+            const firstName = document.getElementById('first-name').value;
+            const lastName = document.getElementById('last-name').value;
+            const address = document.getElementById('address').value;
+            const city = document.getElementById('city').value;
+            const state = document.getElementById('state').value;
+            const zip = document.getElementById('zip').value;
+            const country = document.getElementById('country').value;
+            const phone = document.getElementById('phone').value;
+            
+            if (!firstName || !lastName || !address || !city || !state || !zip || !country || !phone) {
+                showToast('Please fill all shipping information');
+                return;
+            }
+            
+            // Go to step 2
+            document.getElementById('step-1').classList.add('hidden');
+            document.getElementById('step-2').classList.remove('hidden');
+            
+            // Update progress
+            progressSteps[0].classList.remove('active');
+            progressSteps[0].classList.add('completed');
+            progressSteps[1].classList.add('active');
+            progressBar.style.width = '50%';
+        });
+        
+        document.getElementById('back-to-shipping').addEventListener('click', () => {
+            document.getElementById('step-2').classList.add('hidden');
+            document.getElementById('step-1').classList.remove('hidden');
+            
+            progressSteps[0].classList.add('active');
+            progressSteps[0].classList.remove('completed');
+            progressSteps[1].classList.remove('active');
+            progressBar.style.width = '0%';
+        });
+        
+        document.getElementById('next-to-review').addEventListener('click', () => {
+            // Validate step 2
+            const cardName = document.getElementById('card-name').value;
+            const cardNumber = document.getElementById('card-number').value;
+            const cardExpiry = document.getElementById('card-expiry').value;
+            const cardCvv = document.getElementById('card-cvv').value;
+            
+            if (!cardName || !cardNumber || !cardExpiry || !cardCvv) {
+                showToast('Please fill all payment information');
+                return;
+            }
+            
+            // Go to step 3
+            document.getElementById('step-2').classList.add('hidden');
+            document.getElementById('step-3').classList.remove('hidden');
+            
+            // Update progress
+            progressSteps[1].classList.remove('active');
+            progressSteps[1].classList.add('completed');
+            progressSteps[2].classList.add('active');
+            progressBar.style.width = '100%';
+            
+            // Populate review information
+            const firstName = document.getElementById('first-name').value;
+            const lastName = document.getElementById('last-name').value;
+            const address = document.getElementById('address').value;
+            const city = document.getElementById('city').value;
+            const state = document.getElementById('state').value;
+            const zip = document.getElementById('zip').value;
+            const country = document.getElementById('country').value;
+            const phone = document.getElementById('phone').value;
+            
+            document.getElementById('review-shipping').innerHTML = `
+                <p>₹{firstName} ₹{lastName}</p>
+                <p>₹{address}</p>
+                <p>₹{city}, ₹{state} ₹{zip}</p>
+                <p>₹{country}</p>
+                <p>₹{phone}</p>
+            `;
+            
+            document.getElementById('review-payment').innerHTML = `
+                <p>₹{cardName}</p>
+                <p>Card ending in ₹{cardNumber.slice(-4)}</p>
+                <p>Expires ₹{cardExpiry}</p>
+            `;
+            
+            const subtotal = cart.reduce((total, item) => total + (item.price * item.quantity), 0);
+            document.getElementById('review-subtotal').textContent = `₹₹{subtotal.toFixed(2)}`;
+            document.getElementById('review-total').textContent = `₹₹{subtotal.toFixed(2)}`;
+            
+            document.getElementById('review-items').innerHTML = cart.map(item => `
+                <div class="flex justify-between mb-2">
+                    <span>₹{item.name} × ₹{item.quantity}</span>
+                    <span>₹₹{(item.price * item.quantity).toFixed(2)}</span>
+                </div>
+            `).join('');
+        });
+        
+        document.getElementById('back-to-payment').addEventListener('click', () => {
+            document.getElementById('step-3').classList.add('hidden');
+            document.getElementById('step-2').classList.remove('hidden');
+            
+            progressSteps[1].classList.add('active');
+            progressSteps[1].classList.remove('completed');
+            progressSteps[2].classList.remove('active');
+            progressBar.style.width = '50%';
+        });
+        
+        // Form Submission
+        checkoutForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            // In a real app, you would process the payment here
+            showToast('Order placed successfully!');
+            
+            // Reset cart
+            cart = [];
+            updateCart();
+            
+            // Close modal
+            setTimeout(() => {
+                checkoutModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+                
+                // Reset form
+                checkoutForm.reset();
+                document.getElementById('step-3').classList.add('hidden');
+                document.getElementById('step-1').classList.remove('hidden');
+                
+                // Reset progress
+                progressSteps[0].classList.add('active');
+                progressSteps[0].classList.remove('completed');
+                progressSteps[1].classList.remove('active');
+                progressSteps[1].classList.remove('completed');
+                progressSteps[2].classList.remove('active');
+                progressBar.style.width = '0%';
+            }, 2000);
+        });
+    </script>
+</body>
+</html>
